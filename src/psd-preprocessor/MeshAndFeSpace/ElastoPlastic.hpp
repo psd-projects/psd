@@ -179,13 +179,12 @@ if(!Sequential){
  "//==============================================================================\n"
  "// ------- The finite element space  -------                                    \n"
  "// ---------------------------------------------------------------------------- \n"
- "//  Ih       : Quadratur finite element space  for internal state variables     \n"
- "//             FEQF2 implies 3 dof for a triangular cell in the mesh A vec-     \n"
- "//             torial FEM space is built  with  5 components.  To elaborate     \n"
- "//             First 4 are elastic stains [Exx, Eyy, Ezz, Exy] + 1 plasticity   \n"
+ "//  Ih       : Quadrature space for the seven 3D MFront internal variables:     \n"
+ "//             six elastic-strain components and equivalent plastic strain.     \n"
  "//==============================================================================\n"
  "                                                                                \n"
- " fespace Ih  ( Th ,[ FEQF2, FEQF2, FEQF2, FEQF2, FEQF2 ]);                      \n"
+ " fespace Ih  ( Th ,[ FEQF23d, FEQF23d, FEQF23d, FEQF23d, FEQF23d, FEQF23d,      \n"
+ "                       FEQF23d ]);                                               \n"
  "                                                                                \n";
 
  writeIt

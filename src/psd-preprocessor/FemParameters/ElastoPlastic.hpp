@@ -29,7 +29,7 @@
 
 writeHeader;
 
-if((!useMfront || Model=="drucker_prager") && spc==2)
+if(spc==2)
 codeSnippet R""""(
 
  //============================================================================
@@ -46,7 +46,7 @@ codeSnippet R""""(
        def(Du)   ;
 )"""";
 
-if(useMfront && Model!="drucker_prager")
+if(useMfront && Model!="drucker_prager" && spc==3)
 codeSnippet R""""(
 
  //============================================================================
@@ -55,10 +55,12 @@ codeSnippet R""""(
  // def(du)  : displacement vector (u = u_old + du), it is [dux,duy] in 2D
  //            and [dux,duy,duz] in 3D
  // def(u)   : displacement vector, it is [ux,uy] in 2D and [ux,uy,uz] in 3D
+ // def(Du)  : displacement increment accumulated in the current load step
  //============================================================================
 
    Vh  def(du)   ,
-       def(u)    ;
+       def(u)    ,
+       def(Du)   ;
 )"""";
 
  if(spc==2){
@@ -153,6 +155,9 @@ codeSnippet R""""(
    "//============================================================================\n"
    "                                                                              \n"
    "   Ih [Isv1,Isv2,Isv3,Isv4,Isv5];                                             \n"
+   "   Ih [IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5];                               \n"
+   "   [Isv1,Isv2,Isv3,Isv4,Isv5] = [0.,0.,0.,0.,0.];                              \n"
+   "   [IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5] = [0.,0.,0.,0.,0.];                \n"
    "                                                                              \n";
 
   if(useMfront && Model=="drucker_prager")
@@ -256,6 +261,22 @@ codeSnippet R""""(
   
  if(spc==3){
  writeIt
+  "                                                                              \n"
+  "//============================================================================\n"
+  "// ------- 3D stress, strain and committed MFront state -------               \n"
+  "// Kelvin/Mandel ordering: [xx,yy,zz,sqrt(2)xy,sqrt(2)xz,sqrt(2)yz].          \n"
+  "// The state contains six elastic-strain components plus equivalent plastic p. \n"
+  "//============================================================================\n"
+  "                                                                              \n"
+  "  Sh [Eps11,Eps22,Eps33,Eps12,Eps13,Eps23];                                   \n"
+  "  Sh [Sig11,Sig22,Sig33,Sig12,Sig13,Sig23];                                   \n"
+  "  Ih [Isv1,Isv2,Isv3,Isv4,Isv5,Isv6,Isv7];                                   \n"
+  "  Ih [IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5,IsvOld6,IsvOld7];              \n"
+  "  [Sig11,Sig22,Sig33,Sig12,Sig13,Sig23] = [0.,0.,0.,0.,0.,0.];               \n"
+  "  [Isv1,Isv2,Isv3,Isv4,Isv5,Isv6,Isv7] = [0.,0.,0.,0.,0.,0.,0.];             \n"
+  "  [IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5,IsvOld6,IsvOld7] =                 \n"
+  "    [0.,0.,0.,0.,0.,0.,0.];                                                   \n"
+  "                                                                              \n"
   "                                                                              \n"
   "                                                                              \n"
   "//============================================================================\n"

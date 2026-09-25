@@ -82,10 +82,22 @@ test_elasto_plastic_mfront.sh:
 	@echo 'echo "*============================================================*"' >> $@
 	@echo 'echo ""' >> $@
 	@echo './PSD_PreProcess -dimension 2 -tractionconditions 1 -problem elasto_plastic -dirichletconditions 2 -model von_mises -useMfront -testflags > PreProcess-2D_elasto-plasticity_Parallel_Mfornt.log' >> $@
+	@echo 'grep -q "MaterialHypothesis.*PLANESTRAIN" ControlParameters.edp' >> $@
+	@echo 'grep -q "epsilon(Du)" LinearFormBuilderAndSolver.edp' >> $@
+	@echo 'grep -q "mfrontStateVariable.*Isv1" LinearFormBuilderAndSolver.edp' >> $@
+	@echo 'grep -q "IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5" FemParameters.edp' >> $@
+	@echo 'grep -q "IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5.*=" LinearFormBuilderAndSolver.edp' >> $@
 	@echo 'find . -name ControlParameters.edp -exec sed -i -e "s#../Meshes/2D/#$(MESHDIR2)#g" {} \;' >> $@
 	@echo 'find . -name Main.edp -exec sed -i -e "s#../Plugins/#./../ff-files/#g" {} \;' >> $@
 	@echo 'find . -name Main.edp -exec sed -i -e "s#mfront#./../../src/plugins/mfront/cpp/mfront#g" {} \;' >> $@
 	@echo './PSD_Solve -n $(NP) Main.edp -v 0 -ns -nw > Solve-2D_elasto-plasticity_Parallel_Mfornt.log' >> $@
+	@echo '! grep -q "Newton iterations maxed out" Solve-2D_elasto-plasticity_Parallel_Mfornt.log' >> $@
+	@echo 'test "$$(awk '\''$$1 ~ /^[0-9]+$$/ && NF == 4 {n++} END {print n+0}'\'' Solve-2D_elasto-plasticity_Parallel_Mfornt.log)" -eq 20' >> $@
+	@echo './PSD_PreProcess -dimension 3 -tractionconditions 1 -problem elasto_plastic -dirichletconditions 1 -model von_mises -useMfront -testflags > PreProcess-3D_elasto-plasticity_Mfront.log' >> $@
+	@echo 'grep -q "epsilon(Du)" LinearFormBuilderAndSolver.edp' >> $@
+	@echo 'grep -q "IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5,IsvOld6,IsvOld7" FemParameters.edp' >> $@
+	@echo 'grep -q "FEQF23d, FEQF23d, FEQF23d, FEQF23d, FEQF23d, FEQF23d" MeshAndFeSpace.edp' >> $@
+	@echo 'grep -q "macro Ux du" Macros.edp' >> $@
 	@echo 'echo ""' >> $@
 	@echo 'echo "*============================================================*"' >> $@
 	@echo 'echo " Checking Elasto Plasticity : SUCCESS                      "' >> $@
