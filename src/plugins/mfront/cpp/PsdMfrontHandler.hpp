@@ -700,7 +700,7 @@ AnyType PsdMfrontHandler_Op<K>::operator()(Stack stack) const {
 
           int totalCells =  mfrontMaterialTensor->n / 84;
           int totalIsv = componentsIsvs;
-          int indexIsv = totalIsv * 3;
+          int indexIsv = totalIsv * 4;
           int indexMtTensor ;
           for (int i = 0; i < totalCells; i++)
           {
@@ -710,9 +710,10 @@ AnyType PsdMfrontHandler_Op<K>::operator()(Stack stack) const {
 	    MacroGetStifness3D(indexMtTensor);
 
            for(int jj = 0; jj < totalIsv; jj++){
-             mfrontStateVariable->operator[](i*indexIsv+(3*jj))       = d.s1.internal_state_variables[jj];
-             mfrontStateVariable->operator[](i*indexIsv+(3*jj+1))     = d.s1.internal_state_variables[jj];
-             mfrontStateVariable->operator[](i*indexIsv+(3*jj+2))     = d.s1.internal_state_variables[jj];
+             mfrontStateVariable->operator[](i*indexIsv+(4*jj))       = d.s1.internal_state_variables[jj];
+             mfrontStateVariable->operator[](i*indexIsv+(4*jj+1))     = d.s1.internal_state_variables[jj];
+             mfrontStateVariable->operator[](i*indexIsv+(4*jj+2))     = d.s1.internal_state_variables[jj];
+             mfrontStateVariable->operator[](i*indexIsv+(4*jj+3))     = d.s1.internal_state_variables[jj];
            }
 
           }
@@ -854,7 +855,13 @@ AnyType PsdMfrontHandler_Op<K>::operator()(Stack stack) const {
           {
 
             indexEx  = i*24         ;          // 6 - components of sym. strain/stress tensor and 4 quadrature points per element 6*4= 24
- 	    MacroSetGradient3D(indexEx);
+
+            for(int jj = 0; jj < totalIsv; jj++){
+              d.s0.internal_state_variables[jj] =
+                mfrontStateVariable->operator[](i*indexIsv+(4*jj));
+            }
+
+		    MacroSetGradient3D(indexEx);
             d.K[0] = 1.;
             integrate(v, b);
             MacroGetSress3D(indexEx);
