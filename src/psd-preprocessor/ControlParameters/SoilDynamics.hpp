@@ -236,6 +236,76 @@ if(top2vol)
   "       beta  = (1./4.)*(gamma+0.5)^2     ;                                   \n"
   "                                                                             \n";
 
+ if(withRayleighDamping)
+  codeSnippet R""""(
+
+//============================================================================
+//           ------- Rayleigh damping parameters -------
+// -------------------------------------------------------------------
+//  Volume Rayleigh damping: C = rayleighMass*M + rayleighStiffness*K.
+//
+//  rayleighMass      : Alpha coef. of Rayleigh damping [1/s]
+//  rayleighStiffness : Beta coef. of Rayleigh damping [s]
+//============================================================================
+
+  real rayleighMass = 0., rayleighStiffness = 0.;
+  assert(rayleighMass >= 0. && rayleighStiffness >= 0.);
+
+)"""";
+
+ if(withQualityFactorDamping){
+  codeSnippet R""""(
+
+//============================================================================
+//           ------- Quality factors parameters -------
+// -------------------------------------------------------------------
+//  Kelvin-Voigt quality factors at a reference frequency in Hz.
+//
+//  materialQP : bulk quality factor for P-waves
+//  materialQS : shear quality factor for S-waves
+//============================================================================
+
+  real qualityFrequency = 5.;
+  assert(qualityFrequency > 0.);
+  real qualityOmega = 2.*pi*qualityFrequency;
+
+)"""";
+  if(multimaterial>1){
+    for(const string wave : {"P", "S"}){
+      write << "  real[int] materialQ" << wave << " = [";
+      for(int material=0; material<multimaterial; material++)
+        write << (material ? ", " : "") << "10.";
+      write << "];\n";
+    }
+    codeSnippet R""""(
+  assert(materialQP.n == numberOfMaterials && materialQS.n == numberOfMaterials);
+  for(int material=0; material<numberOfMaterials; material++){
+    assert(materialQP[material] > 0. && materialQS[material] > 0.);
+    assert(materialCp[material]^2/materialQP[material]
+           >= (4./3.)*materialCs[material]^2/materialQS[material]);
+  }
+)"""";
+    for(const string wave : {"P", "S"}){
+      write << "  macro inverseQ" << wave << " 1.*(";
+      for(int material=0; material<multimaterial; material++){
+        if(material)
+          write << "\n             + ";
+        write << "(region == materialLabels[" << material << "])/materialQ"
+              << wave << "[" << material << "]";
+      }
+      write << ") //\n";
+    }
+  }
+  else
+    codeSnippet R""""(
+  real qualityP = 10., qualityS = 10.;
+  assert(qualityP > 0. && qualityS > 0.);
+  assert(cp^2/qualityP >= (4./3.)*cs^2/qualityS);
+  macro inverseQP 1.*(1./qualityP) //
+  macro inverseQS 1.*(1./qualityS) //
+)"""";
+ }
+
  if(TimeDiscretization=="central_difference")
   writeIt
   "                                                                              \n"
