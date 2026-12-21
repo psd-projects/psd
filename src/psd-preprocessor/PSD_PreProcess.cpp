@@ -60,7 +60,7 @@ int main(int argc, char *argv[]){
 
   int dirichletpointconditions = 0;
   int bodyforceconditions      = 0;
-  int dirichletconditions      = 1;
+  int dirichletconditions      = -1;
   int tractionconditions       = 0;
   int adaptmeshiteration       = 5;
   int multimaterial            = 1;
@@ -269,6 +269,9 @@ int main(int argc, char *argv[]){
 
  #include "ErrorWrongArgument.hpp"
 
+ if(dirichletconditions == -1)
+   dirichletconditions = Prblm == "soildynamics" ? 0 : 1;
+
  if(wrongArgument)
    cout << wrongArgumentWarning << endl;
 
@@ -278,7 +281,8 @@ int main(int argc, char *argv[]){
   if(Prblm=="damage" && Model=="hybrid_phase_field")labelDirichlet=1;
   if(Prblm=="damage" && Model=="hybrid_phase_field")dirichletbc=true;
   if(Prblm=="damage" && Model=="Mazar")dirichletbc=true;
-  if(Prblm=="soildynamics")dirichletconditions      = 0;
+  if(Prblm=="soildynamics" && (Model=="pseudo_nonlinear" || Model=="Hujeux"))
+    dirichletconditions = 0;
   if(useMfront || (Prblm=="elasto_plastic" &&
       (Model=="von_mises" || Model=="drucker_prager")))
     fastmethod = false;
