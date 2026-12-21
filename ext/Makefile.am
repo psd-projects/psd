@@ -160,8 +160,8 @@ MSHMET_DOWNLOAD = wget https://raw.githubusercontent.com/FreeFem/FreeFEM-3rdpart
 # Download PETSc patch for cmake
 PETSC_PATCH_DOWNLOAD = wget https://raw.githubusercontent.com/FreeFem/FreeFem-sources/refs/heads/master/3rdparty/ff-petsc/petsc-cmake-seq.patch
 # Download Ipopt source code
-IPOPT_DOWNLOAD = wget -c https://github.com/coin-or/Ipopt/archive/refs/tags/releases/$(IPOPT_VERSION).tar.gz \
-			-O Ipopt-$(IPOPT_VERSION)
+IPOPT_DOWNLOAD = wget -c https://github.com/psd-projects/psd-dependencies/raw/refs/heads/main/Ipopt-$(IPOPT_VERSION).tgz \
+			-O Ipopt-$(IPOPT_VERSION).tgz
 # Download MEDCoupling and its standalone build dependencies from source
 MEDCOUPLING_DOWNLOAD = wget -c https://github.com/SalomePlatform/medcoupling/archive/refs/tags/$(MEDCOUPLING_TAG).tar.gz \
 			-O medcoupling-$(MEDCOUPLING_VERSION).tar.gz
@@ -258,7 +258,7 @@ download-dependencies: $(MEDCOUPLING_DOWNLOAD_TARGETS)
 	@if [ ! -f petsc-cmake-seq.patch ]; then \
 		$(PETSC_PATCH_DOWNLOAD); \
 	fi
-	@if [ ! -f Ipopt-$(IPOPT_VERSION).tar.gz ]; then \
+	@if [ ! -f Ipopt-$(IPOPT_VERSION).tgz ]; then \
 		$(IPOPT_DOWNLOAD); \
 	fi
 	@if [ ! -f parmmg-$(PARMMG_VERSION).tar.gz ]; then \
@@ -553,7 +553,7 @@ freefem-$(FREEFEM_VERSION)/plugin/mpi/PETSc.$(SO_SUFFIX): freefem-$(FREEFEM_VERS
 	cd freefem-$(FREEFEM_VERSION)    && \
 	mkdir ./3rdparty/pkg             && \
 	cp ../mshmet.$(MSHMET_VERSION).tgz ./3rdparty/pkg/. && \
-	cp ../Ipopt-$(IPOPT_VERSION).tar.gz ./3rdparty/pkg/. && \
+	cp ../Ipopt-$(IPOPT_VERSION).tgz ./3rdparty/pkg/. && \
 	cp ../mumps-seq-$(MUMPS_SEQ_VERSION).tar.gz ./3rdparty/pkg/MUMPS_$(MUMPS_SEQ_VERSION).tar.gz && \
 	patch -p1 < ../FreeFEM.patch     && \
 	autoreconf -i                    && \
@@ -762,7 +762,7 @@ distclean-local: clean-local
 	rm  -rf mumps-$(MUMPS_VERSION) mumps-seq-$(MUMPS_SEQ_VERSION) metis-$(METIS_VERSION)
 	rm  -rf parmetis-$(PARMETIS_VERSION) slepc-$(SLEPC_VERSION) scalapack-$(SCALAPACK_VERSION)
 	rm  -rf parmmg-$(PARMMG_VERSION) mmg-$(MMG_VERSION) ptscotch-$(PTSCOTCH_VERSION)
-	rm  -rf mgis-$(MGIS_VERSION) gmsh-$(GMSH_VERSION) Ipopt-$(IPOPT_VERSION).tar.gz mshmet.$(MSHMET_VERSION).tgz
+	rm  -rf mgis-$(MGIS_VERSION) gmsh-$(GMSH_VERSION) Ipopt-$(IPOPT_VERSION).tgz mshmet.$(MSHMET_VERSION).tgz
 	rm  -rf *.tar.gz
 
 #--------------------------------------------------------------------------------
