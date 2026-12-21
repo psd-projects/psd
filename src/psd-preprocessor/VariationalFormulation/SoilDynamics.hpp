@@ -171,7 +171,13 @@ if(Model=="Hujeux")
  "     load1*v+load2*v1                                                                           \n"
  "  )                                                                                             \n"
  " */                                                                                             \n"
- "                                                                                                \n"
+ "                                                                                                \n";
+
+for(int i=0; i<dirichletconditions; i++)
+  writeIt
+ "      + on (Dbc"<<i<<"On,DirichletBc"<<i<<")                                                    \n";
+
+ writeIt
  ";                                                                                               \n"
  "                                                                                                \n";
 
