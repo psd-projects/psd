@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 420" role="img" aria-labelledby="title description">
+  <title id="title">Garner Valley 22 m soil column</title>
+  <desc id="description">A two-metre-wide strip with material interfaces at 6 and 15 metres below the free surface. A borehole record drives the base at 22 metres. Probes lie at the four depths on the centreline.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3" orient="auto" markerUnits="strokeWidth">
+      <path d="M0 0L6 3L0 6Z" fill="#334155"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="758" height="418" rx="8" fill="#fff" stroke="#cbd5e1"/>
+  <g font-family="sans-serif" font-size="16" fill="#17283c">
+    <path d="M277 64h116v78h-116Z" fill="#d5eaf7"/>
+    <path d="M277 142h116v117h-116Z" fill="#b9d9e8"/>
+    <path d="M277 259h116v91h-116Z" fill="#9ebed6"/>
+    <path d="M277 64v286m116-286v286M277 142h116m-116 117h116" stroke="#334155" stroke-width="1.5" fill="none"/>
+    <path d="M277 64h116m-116 286h116" stroke="#173958" stroke-width="3"/>
+    <path d="M335 64v286" stroke="#334155" stroke-dasharray="4 5"/>
+    <g fill="#173958" stroke="white" stroke-width="1.5">
+      <circle cx="335" cy="64" r="5"/>
+      <circle cx="335" cy="142" r="5"/>
+      <circle cx="335" cy="259" r="5"/>
+      <circle cx="335" cy="350" r="5"/>
+    </g>
+    <path d="M265 64h-20m20 78h-20m20 117h-20m20 91h-20M393 202h24" stroke="#64748b" fill="none"/>
+    <g text-anchor="end">
+      <text x="237" y="69">0 m</text>
+      <text x="237" y="147">−6 m</text>
+      <text x="237" y="264">−15 m</text>
+      <text x="237" y="355">−22 m</text>
+    </g>
+    <text x="335" y="41" text-anchor="middle" font-weight="600">Width 2 m</text>
+    <text x="429" y="69" font-weight="600">Traction-free surface</text>
+    <text x="429" y="108">Material 11</text>
+    <text x="429" y="190">Material 22</text>
+    <text x="429" y="212" fill="#475569" font-size="14">Side boundary on each face</text>
+    <text x="429" y="306">Material 33</text>
+    <text x="429" y="355" font-weight="600">Prescribed borehole motion</text>
+    <circle cx="279" cy="385" r="4" fill="#173958"/>
+    <text x="290" y="390" font-size="14">Probe at x = 1 m</text>
+    <path d="M91 210h55" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <path d="M91 210v-55" stroke="#334155" stroke-width="1.5" marker-end="url(#arrow)"/>
+    <text x="86" y="147">y</text>
+    <text x="151" y="216">x</text>
+  </g>
+</svg>
