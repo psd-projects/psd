@@ -162,6 +162,21 @@ $$
 
 and the right-hand side $l(\mathbf{v})$ includes known contributions from $\mathbf{u}^n$, $\dot{\mathbf{u}}^n$, $\ddot{\mathbf{u}}^n$, and any prescribed incident fields.
 
+
+## Damping in soildynamics 
+
+Two models are avaliable
+
+#### Volumetric Rayleigh damping
+
+Use `-withRayleighDamping` with `-problem soildynamics -timediscretization newmark_beta` to generate volume damping for linear soil dynamics. Set the nonnegative `rayleighMass` $\alpha$ and `rayleighStiffness` $\beta$ coefficients in `ControlParameters.edp`. Their units are 1/s and s, respectively. They define $C = \alpha_R M + \beta_R K$ and default to zero. The modal damping ratio at angular frequency $\omega$ is $\zeta(\omega) = (\alpha_R/\omega + \beta_R\omega)/2$. The volume term can be used together with the paraxial boundary term.
+
+#### P- and S-wave quality-factor damping
+
+Use `-withQualityFactorDamping` with `-problem soildynamics -timediscretization newmark_beta` for linear soil dynamics. This option and `-withRayleighDamping` are mutually exclusive. In the generated `ControlParameters.edp`, set `qualityFrequency` in Hz and `qualityP` and `qualityS`. With more than one material, use the `materialQP` and `materialQS` arrays in the order of `materialLabels`.
+
+The Kelvin-Voigt model uses $\eta_S=\mu/(2\pi f_0 Q_S)$ and $\eta_P=\rho c_p^2/(2\pi f_0 Q_P)$. It assembles the damping term with shear viscosity $\eta_S$ and Lamé viscosity $\eta_P-2\eta_S$. PSD requires positive quality factors and reference frequency, and a nonnegative bulk viscosity $\eta_P-4\eta_S/3$. The model matches the P- and S-wave loss factors at $f_0$. Attenuation varies with frequency.
+
 ## Tutorial 1
 ### Soildynamics with Paraxial Loading
 _Elastic Wave Propagation in Soil Medium with Paraxial Boundaries_
