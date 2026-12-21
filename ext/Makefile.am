@@ -160,7 +160,7 @@ MSHMET_DOWNLOAD = wget https://raw.githubusercontent.com/FreeFem/FreeFEM-3rdpart
 # Download PETSc patch for cmake
 PETSC_PATCH_DOWNLOAD = wget https://raw.githubusercontent.com/FreeFem/FreeFem-sources/refs/heads/master/3rdparty/ff-petsc/petsc-cmake-seq.patch
 # Download Ipopt source code
-IPOPT_DOWNLOAD = wget -c http://www.coin-or.org/download/source/Ipopt/Ipopt-$(IPOPT_VERSION).tgz \
+IPOPT_DOWNLOAD = wget -c https://github.com/psd-projects/psd-dependencies/raw/refs/heads/main/Ipopt-$(IPOPT_VERSION).tgz \
 			-O Ipopt-$(IPOPT_VERSION).tgz
 # Download MEDCoupling and its standalone build dependencies from source
 MEDCOUPLING_DOWNLOAD = wget -c https://github.com/SalomePlatform/medcoupling/archive/refs/tags/$(MEDCOUPLING_TAG).tar.gz \

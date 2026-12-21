@@ -99,7 +99,7 @@ writeHeader;
   "  string    MaterialBehaviour   = \"IsotropicLinearHardeningPlasticity\";     \n";
 
   if(spc==2)writeIt
-  "  string    MaterialHypothesis  = \"GENERALISEDPLANESTRAIN\";                 \n";
+  "  string    MaterialHypothesis  = \"PLANESTRAIN\";                            \n";
 
   if(spc==3)writeIt
   "  string    MaterialHypothesis  = \"TRIDIMENSIONAL\";                         \n";

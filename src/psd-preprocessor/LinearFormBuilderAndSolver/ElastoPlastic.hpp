@@ -20,15 +20,16 @@ if(useMfront && Model!="drucker_prager"){
  "//      update_load();                                                          \n"
  "//      assemble_linear_system();   # Assemble A,b                              \n"
  "//      calculate_residual();       # L_2(b)                                    \n"
- "//      Loop 1 : NrMaxItr;          # Newton-Raphsons Loop                      \n"
+ "//      Loop 2 : NrMaxItr;          # Newton-Raphson loop                       \n"
  "//        solve_linear_system();    # du = A^-1*b                               \n"
- "//        update_displacements();   # u += du                                   \n"
- "//        update_stains();                                                      \n"
- "//        mfront_update();                                                      \n"
+ "//        update_increment();       # Du += du                                  \n"
+ "//        restore_converged_state(); # Never accumulate history per iteration   \n"
+ "//        mfront_update();           # Trial state from committed state + Du     \n"
  "//        assemble_linear_system();                                             \n"
  "//        calculate_residual();                                                 \n"
  "//        check_convergence();                                                  \n"
  "//        exit_if_converged();                                                  \n"
+ "//      commit_displacement_and_state();                                        \n"
  "//  ------------------------------------------------------------                \n"
  "//==============================================================================\n"
  "                                                                                \n"
@@ -36,6 +37,20 @@ if(useMfront && Model!="drucker_prager"){
  "                                                                                \n"
  "  tl = sqrt( 1.1/TlMaxItr*(i+1) );                                              \n"
  "                                                                                \n"
+;
+
+ writeIt
+ "  // MFront receives the strain increment from the last converged state.        \n"
+ "  Du[] = 0.;                                                                    \n"
+ "  du[] = 0.;                                                                    \n";
+
+ if(spc==2)
+ writeIt
+ "  [Mt11,Mt12,Mt13,Mt22,Mt23,Mt33] =                                             \n"
+ "    [lambda+2.*mu,lambda,0.,lambda+2.*mu,0.,2.*mu];                              \n"
+ "                                                                                \n";
+
+ writeIt
  "  //--------------Assembly for linear system---------//                         \n"
  "                                                                                \n"
  "  startProcedure(\"linear-system Assembly\",t0);                                \n"
@@ -62,21 +77,25 @@ if(useMfront && Model!="drucker_prager"){
  "                                                                                \n"
  "  niter = 0;                                                                    \n"
  "                                                                                \n"
- "  while(nRes/nRes0 > EpsNrCon && niter <= NrMaxItr){  // Newton-Raphsons        \n"
+ "  while(nRes/(nRes0+1.e-30) > EpsNrCon && niter < NrMaxItr){ // Newton-Raphson  \n"
  "                                                                                \n"
  "    niter++;                                                                    \n"
  "                                                                                \n"
  "    //---------------Linear-system solving-----------//                         \n"
  "                                                                                \n"
  "  startProcedure(\"Linear-system solving\",t0)                                  \n"
- "    set(A,sparams =\" -ksp_type cg -ksp_rtol 1e-9 \");                          \n"
+ "    set(A,sparams =\" -ksp_type cg \");                                          \n"
  "    du[] = A^-1*b;                                                              \n"
  "  endProcedure(\"Linear-system solving\",t0)                                    \n"
  "                                                                                \n"
  "    //---------------Update Solution---------------------//                     \n"
  "                                                                                \n"
- "  startProcedure(\"Solution update\",t0)                                        \n"
- "    u[] += du[];                                                                \n"
+ "  startProcedure(\"Solution update\",t0)                                        \n";
+
+ writeIt
+ "    Du[] += du[];                                                               \n";
+
+ writeIt
  "  endProcedure(\"Solution update\",t0)                                          \n"
  "                                                                                \n"
  "    //-----Update Stress using Mfront-------------------//                      \n"
@@ -171,7 +190,7 @@ for (int i=0; i<TlMaxItr; i++) {
 
     // --- solve_linear_system ---- //
     startProcedure("linear-system solving",t0)
-    set(A,sparams=" -ksp_type cg -ksp_rtol 1e-10 ");
+    set(A,sparams=" -ksp_type cg ");
     du[] = A^-1*b;
     endProcedure("linear-system solving",t0)
 
@@ -763,11 +782,17 @@ for (int i=0; i<TlMaxItr; i++) {
 if(useMfront && Model!="drucker_prager"){
  if(spc==2)
  writeIt
- "    [Eps11,Eps22,Eps12] = epsilon(u);                                           \n";
+ "    [Eps11,Eps22,Eps12] = epsilon(Du);                                          \n"
+ "    // Restore the last converged state before every Newton trial.              \n"
+ "    [Isv1,Isv2,Isv3,Isv4,Isv5] =                                                \n"
+ "      [IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5];                                \n";
 
  if(spc==3)
  writeIt
- "    [Eps11,Eps22,Eps33,Eps12,Eps13,Eps23] = epsilon(u);                         \n";
+ "    [Eps11,Eps22,Eps33,Eps12,Eps13,Eps23] = epsilon(Du);                        \n"
+ "    // Restore the last converged state before every Newton trial.              \n"
+ "    [Isv1,Isv2,Isv3,Isv4,Isv5,Isv6,Isv7] =                                     \n"
+ "      [IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5,IsvOld6,IsvOld7];                \n";
 
  writeIt
  "                                                                               \n"
@@ -777,8 +802,12 @@ if(useMfront && Model!="drucker_prager"){
  "                          mfrontPropertyValues      = PropertyValues         , \n"
  "                          mfrontMaterialTensor      = Mt11[]                 , \n"
  "                          mfrontStrainTensor        = Eps11[]                , \n"
- "                          mfrontStressTensor        = Sig11[]           //   , \n"
- "//                        mfrontStateVariable       = Isv1[]                   \n"
+ "                          mfrontStressTensor        = Sig11[]                  \n";
+
+ writeIt
+ "                        , mfrontStateVariable       = Isv1[]                   \n";
+
+ writeIt
  "                        );                                                     \n"
  "  endProcedure(\"Stress update via MFront\",t0)                                \n"
  "                                                                               \n"
@@ -805,16 +834,41 @@ if(useMfront && Model!="drucker_prager"){
  "    nRes = res1Gather;                                                         \n"
  "  endProcedure (\"residual checking\",t0)                                      \n"
  "                                                                               \n"
- "    if(niter==NrMaxItr)                                                        \n"
- "      if(mpirank==0)                                                           \n"
- "         cout << \"Error Newton-Raphsons iterations maxed out\" << endl;       \n"
- "                                                                               \n"
  "  }                                                                            \n"
+;
+
+ writeIt
+ "  if(nRes/(nRes0+1.e-30) > EpsNrCon) {                                         \n"
+ "    if(mpirank==0)                                                             \n"
+ "      cout << \"Error: MFront von Mises Newton iterations maxed out at step \"  \n"
+ "           << i << endl;                                                       \n"
+ "    exit(1202);                                                                \n"
+ "  }                                                                            \n"
+ "                                                                               \n";
+
+ if(spc==2)
+ writeIt
+ "  // Commit displacement and constitutive history only after convergence.      \n"
+ "  u[] += Du[];                                                                  \n"
+ "  [IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5] =                                   \n"
+ "    [Isv1,Isv2,Isv3,Isv4,Isv5];                                                \n"
+ "                                                                                \n";
+
+ if(spc==3)
+ writeIt
+ "  // Commit displacement and constitutive history only after convergence.      \n"
+ "  u[] += Du[];                                                                  \n"
+ "  [IsvOld1,IsvOld2,IsvOld3,IsvOld4,IsvOld5,IsvOld6,IsvOld7] =                   \n"
+ "    [Isv1,Isv2,Isv3,Isv4,Isv5,Isv6,Isv7];                                      \n"
+ "                                                                                \n";
+
+ writeIt
  "  //------------------Screen output ----------------------//                   \n"
  "                                                                               \n"
  "  if(mpirank==0)                                                               \n"
  "    cout.scientific                                                            \n"
- "    << \" \" << i << \"\\t\\t\" << tl*Qlim  << \"\\t\" << niter  << \"\\t\\t\" << nRes \n"
+ "    << \" \" << i << \"\\t\\t\" << tl*Qlim  << \"\\t\" << niter  << \"\\t\\t\"         \n"
+ "    << nRes/(nRes0+1.e-30)                                                     \n"
  "    << endl;                                                                   \n"
  "                                                                               \n";
 

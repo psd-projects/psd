@@ -257,6 +257,12 @@ if(spc==3){
   "  macro partitioner "<<Partitioner<<" //                                      \n"
   "  macro dimension   3 //                                                      \n";
 
+ writeIt
+  "  macro Ux du  //                                                              \n"
+  "  macro Uy du1 //                                                              \n"
+  "  macro Uz du2 //                                                              \n"
+  "                                                                               \n";
+
  if(ParaViewPostProcess)
  writeIt
  "  macro PlotVec(i) [ i   ,                                                      \n"
@@ -300,9 +306,32 @@ if(!Sequential)
  "                                                                               \n"
  "  macro divergence(i) ( dx( i ) + dy(i#1) + dz(i#2) )   //                     \n"
  "  macro epsilon   (i) [ dx( i ) , dy(i#1) , dz(i#2) ,                          \n"
- "                       (dz(i#1) + dy(i#2))/SQ2,                                \n"
+ "                       (dy( i ) + dx(i#1))/SQ2,                                \n"
  "                       (dz( i ) + dx(i#2))/SQ2,                                \n"
- "                       (dy( i ) + dx(i#1))/SQ2 ]        //                     \n"
+ "                       (dz(i#1) + dy(i#2))/SQ2 ]        //                     \n"
+ "                                                                               \n";
+
+ if(!fastmethod)
+ writeIt
+ "                                                                               \n"
+ "//=============================================================================\n"
+ "// ------- 3D Kelvin strain and material-tensor contraction -------            \n"
+ "// Ordering: [xx,yy,zz,sqrt(2)xy,sqrt(2)xz,sqrt(2)yz].                         \n"
+ "//=============================================================================\n"
+ "                                                                               \n"
+ "  macro divergence(i) ( dx(i) + dy(i#1) + dz(i#2) ) //                         \n"
+ "  macro epsilon(i) [ dx(i), dy(i#1), dz(i#2),                                  \n"
+ "                     (dy(i)+dx(i#1))/SQ2,                                      \n"
+ "                     (dz(i)+dx(i#2))/SQ2,                                      \n"
+ "                     (dz(i#1)+dy(i#2))/SQ2 ] //                                \n"
+ "                                                                               \n"
+ "  macro epsilonXMt(u,Mt) [                                                     \n"
+ "    epsilon(u)[0]*Mt#11+epsilon(u)[1]*Mt#12+epsilon(u)[2]*Mt#13+epsilon(u)[3]*Mt#14+epsilon(u)[4]*Mt#15+epsilon(u)[5]*Mt#16,\n"
+ "    epsilon(u)[0]*Mt#12+epsilon(u)[1]*Mt#22+epsilon(u)[2]*Mt#23+epsilon(u)[3]*Mt#24+epsilon(u)[4]*Mt#25+epsilon(u)[5]*Mt#26,\n"
+ "    epsilon(u)[0]*Mt#13+epsilon(u)[1]*Mt#23+epsilon(u)[2]*Mt#33+epsilon(u)[3]*Mt#34+epsilon(u)[4]*Mt#35+epsilon(u)[5]*Mt#36,\n"
+ "    epsilon(u)[0]*Mt#14+epsilon(u)[1]*Mt#24+epsilon(u)[2]*Mt#34+epsilon(u)[3]*Mt#44+epsilon(u)[4]*Mt#45+epsilon(u)[5]*Mt#46,\n"
+ "    epsilon(u)[0]*Mt#15+epsilon(u)[1]*Mt#25+epsilon(u)[2]*Mt#35+epsilon(u)[3]*Mt#45+epsilon(u)[4]*Mt#55+epsilon(u)[5]*Mt#56,\n"
+ "    epsilon(u)[0]*Mt#16+epsilon(u)[1]*Mt#26+epsilon(u)[2]*Mt#36+epsilon(u)[3]*Mt#46+epsilon(u)[4]*Mt#56+epsilon(u)[5]*Mt#66 ] //\n"
  "                                                                               \n";
 
  if(tractionconditions>=1){

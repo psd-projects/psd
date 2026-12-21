@@ -418,10 +418,10 @@
             mfrontStressTensor->operator[](x+2)  = d.s1.thermodynamic_forces[0]; \
             mfrontStressTensor->operator[](x+3)  = d.s1.thermodynamic_forces[0]; \
                                                                                        \
-            mfrontStressTensor->operator[](+4)  = d.s1.thermodynamic_forces[1]; \
-            mfrontStressTensor->operator[](+5)  = d.s1.thermodynamic_forces[1]; \
-            mfrontStressTensor->operator[](+6)  = d.s1.thermodynamic_forces[1]; \
-            mfrontStressTensor->operator[](+7)  = d.s1.thermodynamic_forces[1]; \
+            mfrontStressTensor->operator[](x+4)  = d.s1.thermodynamic_forces[1]; \
+            mfrontStressTensor->operator[](x+5)  = d.s1.thermodynamic_forces[1]; \
+            mfrontStressTensor->operator[](x+6)  = d.s1.thermodynamic_forces[1]; \
+            mfrontStressTensor->operator[](x+7)  = d.s1.thermodynamic_forces[1]; \
                                                                                        \
             mfrontStressTensor->operator[](x+8)  = d.s1.thermodynamic_forces[2]; \
             mfrontStressTensor->operator[](x+9)  = d.s1.thermodynamic_forces[2]; \

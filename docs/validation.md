@@ -204,3 +204,29 @@ A similar benchmark exists under shear loading, where the top edge is displaced 
     Figure: Validation of the displacement field obtained by PSD and another reference code. The displacement magnitude is plotted on the central line which bisects the geometry into two. On the left, time steps — <em>t<sub>0</sub>, t<sub>4</sub>, t<sub>8</sub>, t<sub>12</sub>, t<sub>16</sub></em> — are plotted and on the right — <em>t<sub>19</sub></em>. Reference results used for comparison were obtained by installing and running the FEniCS Solid Mechanics library [Garth N. Wells (2021)].
   </figcaption>
 </figure>
+
+### PRENOLIN P1 seismic site response
+
+This benchmark checks the parallel soil dynamics solver on four MPI ranks for normally incident shear waves in a linear-elastic, layered medium. A 4 Hz Ricker pulse propagates from bedrock through a 20 m soil layer to a traction-free surface. The soil has a density of 2,000 kg/m$^3$ and a shear-wave speed of 300 m/s. The corresponding bedrock values are 2,500 kg/m$^3$ and 1,000 m/s. The mesh includes 10 m of bedrock followed by a paraxial boundary, which represents the continuation into the half-space at normal incidence. The reference is the lossless analytical solution for the published profile. Figure 7 of the paper compares the free-surface waveform from the participating numerical codes with a Haskell–Thomson solution. [Régnier et al. (2016), PRENOLIN verification benchmark](https://www.nuquake.eu/Publications/Regnier_etal_BSSA_2016.pdf#page=12)
+
+| Mesh spacing (m) | Time step (ms) | Triangles | Surface waveform error | Interface waveform error |
+| ---: | ---: | ---: | ---: | ---: |
+| 1.00 | 2.0 | 240 | 0.04645% | 0.04004% |
+| 0.50 | 1.0 | 960 | 0.01161% | 0.01001% |
+| 0.25 | 0.5 | 3,840 | 0.00290% | 0.00250% |
+
+Errors are relative $L_2$ differences over 3 s of acceleration. On the finest mesh, the peak surface acceleration was 1.902273 m/s$^2$ for PSD and 1.902238 m/s$^2$ for the analytical solution. Both peaks occurred at 0.446 s.
+
+![PSD and analytical acceleration at the free surface and soil–rock interface](_images/validation/prenolin-p1-response.png)
+
+With MPI-enabled PSD, Gmsh, and Gnuplot available, run the case from the repository root.
+
+```sh
+make -C test/validation/soil-dynamics-prenolin run
+```
+
+The case Makefile meshes `data/meshes/2D/Geo-Files/Gmsh/prenolin-p1.geo`, calls `PSD_PreProcess`, and edits the generated input files with `sed`. The edits set the PETSc CG relative tolerance to `1e-12`, constrain the x displacement on the strip sides, and assign one MPI writer to each acceleration probe. `PSD_Solve` runs the MPI case, then Gnuplot writes the lines-and-points figure under `runs/` alongside the comparison CSV.
+
+On the 0.5 m mesh, the generated PETSc settings gave a 65.39% surface waveform error. The settings in the Makefile brought it down to 0.01161% with the same four MPI ranks and time step.
+
+This benchmark verifies the elastic plane-wave response. Comparison with recorded earthquakes requires paired borehole and surface accelerograms.
