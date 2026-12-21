@@ -253,6 +253,48 @@
       errorArgument = true;
      }
 
+  if (withRayleighDamping && (Prblm != "soildynamics" ||
+      TimeDiscretization != "newmark_beta" || Model == "pseudo_nonlinear" || Model == "Hujeux")){
+      cout <<
+          "===================================================================\n"
+          " ** ERROR **\n"
+          "===================================================================\n"
+          "\n"
+          "The flag \033[1;31m-withRayleighDamping\033[0m only works with linear soil dynamics.\n"
+          "  Use \033[1;34m-problem soildynamics -timediscretization newmark_beta\033[0m with a linear model.\n"
+          "\n"
+          "===================================================================\n";
+      errorArgument = true;
+     }
+
+  if (withQualityFactorDamping && (Prblm != "soildynamics" ||
+      TimeDiscretization != "newmark_beta" || Model == "pseudo_nonlinear" || Model == "Hujeux")){
+      cout <<
+          "===================================================================\n"
+          " ** ERROR **\n"
+          "===================================================================\n"
+          "\n"
+          "The flag \033[1;31m-withQualityFactorDamping\033[0m only works with linear soil dynamics.\n"
+          "  Use \033[1;34m-problem soildynamics -timediscretization newmark_beta\033[0m with a linear model.\n"
+          "\n"
+          "===================================================================\n";
+      errorArgument = true;
+     }
+
+  if (withQualityFactorDamping && withRayleighDamping){
+      cout <<
+          "===================================================================\n"
+          " ** ERROR **\n"
+          "===================================================================\n"
+          "\n"
+          "The flags \033[1;31m-withQualityFactorDamping\033[0m and \033[1;31m-withRayleighDamping\033[0m"
+          " cannot be used together.\n"
+          "  Use either \033[1;34m-withQualityFactorDamping\033[0m or \033[1;34m-withRayleighDamping\033[0m.\n"
+          "\n"
+          "===================================================================\n";
+      errorArgument = true;
+     }
+
   if ( !fastmethod && Prblm != "linear_elasticity"){
       cout <<
           "===================================================================\n"
