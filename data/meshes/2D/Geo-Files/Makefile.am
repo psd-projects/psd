@@ -31,7 +31,8 @@ MESH_FILES  = \
 ./$(CAD_FOLDER)/soil_dc.$(MESH_EXTENSION)  \
 ./$(CAD_FOLDER)/sparsity.$(MESH_EXTENSION) \
 ./$(CAD_FOLDER)/tensile_crack.$(MESH_EXTENSION) \
-./$(CAD_FOLDER)/strip_footing_geomechanics.$(MESH_EXTENSION)
+./$(CAD_FOLDER)/strip_footing_geomechanics.$(MESH_EXTENSION) \
+./Gmsh/gvda-22m.msh
 
 
 CAD_FILES  = \
@@ -46,7 +47,10 @@ CAD_FILES  = \
 ./$(CAD_FOLDER)/soil_dc.$(CAD_EXTENSION)  \
 ./$(CAD_FOLDER)/sparsity.$(CAD_EXTENSION) \
 ./$(CAD_FOLDER)/tensile_crack.$(CAD_EXTENSION) \
-./$(CAD_FOLDER)/strip_footing_geomechanics.$(CAD_EXTENSION)
+./$(CAD_FOLDER)/strip_footing_geomechanics.$(CAD_EXTENSION) \
+./Gmsh/gvda-22m.geo
+
+EXTRA_DIST = Gmsh/gvda-22m.geo
 
 
 all-local: $(MESH_FILES)
@@ -56,6 +60,10 @@ all-local: $(MESH_FILES)
 	@echo "*============================================================*"
 	@echo ""
 	@echo " CAD file list: $(CAD_FILES)"
+
+./Gmsh/gvda-22m.msh: $(srcdir)/Gmsh/gvda-22m.geo
+	$(MKDIR_P) $(@D)
+	$(GMSH) -2 -format msh2 -v 0 -setnumber refinement 2 "$<" -o "$@"
 
 ./$(CAD_FOLDER)/strip_footing_geomechanics.$(MESH_EXTENSION): ./$(CAD_FOLDER)/strip_footing_geomechanics.$(CAD_EXTENSION)
 	$(MESHER) $(MESHER_PREFIX) ./$(CAD_FOLDER)/strip_footing_geomechanics.$(CAD_EXTENSION)
@@ -129,8 +137,9 @@ endif
 	@echo ""
 
 
-copy-to-meshes:
+copy-to-meshes: ./Gmsh/gvda-22m.msh
 	@mkdir -p ../Meshes
+	@cp ./Gmsh/gvda-22m.msh ../Meshes/.
 	@ls $(CAD_FOLDER) | egrep "^soil_dc.$(MESH_EXTENSION)" | xargs -I {} cp $(CAD_FOLDER)/{} ../Meshes/.
 	@ls $(CAD_FOLDER) | egrep "^soil.$(MESH_EXTENSION)" | xargs -I {} cp $(CAD_FOLDER)/{} ../Meshes/.
 	@ls $(CAD_FOLDER) | egrep "./$(CAD_FOLDER)/^bar.$(MESH_EXTENSION)" | xargs -I {} cp $(CAD_FOLDER)/{} ../Meshes/.
@@ -155,6 +164,7 @@ clean-local:
 	@echo "*============================================================*"
 	@echo ""
 	rm -rf *~  *./$(CAD_FOLDER)/.msh *./$(CAD_FOLDER)/.med
+	rm -f ./Gmsh/gvda-22m.msh
 	rm -rf ../Meshes
 	@echo ""
 
