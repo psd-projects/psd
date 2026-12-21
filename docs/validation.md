@@ -230,3 +230,38 @@ The case Makefile meshes `data/meshes/2D/Geo-Files/Gmsh/prenolin-p1.geo`, calls 
 On the 0.5 m mesh, the generated PETSc settings gave a 65.39% surface waveform error. The settings in the Makefile brought it down to 0.01161% with the same four MPI ranks and time step.
 
 This benchmark verifies the elastic plane-wave response. Comparison with recorded earthquakes requires paired borehole and surface accelerograms.
+
+### Recorded El Mayor–Cucapah earthquake at Garner Valley
+
+PSD simulated the local response to the 4 April 2010 M7.2 earthquake at the Garner Valley Downhole Array. The horizontal record at 22 m was prescribed as within motion. The recordings at the surface and at 6 m and 15 m were reserved for comparison. PSD used the published three-layer profile above the 22 m sensor, with linear elasticity and Rayleigh damping, and solved 311.99 s of recorded motion on four MPI ranks. [UCSB event data](https://nees.ucsb.edu/curated-datasets/) · [Bonilla et al. (2002), Table 2](https://archuleta.faculty.geol.ucsb.edu/library/pdf/2002-FBetal-BSSA.pdf#page=5)
+
+| Surface measure | Recorded | PSD |
+| --- | ---: | ---: |
+| Peak acceleration | 0.294 m/s$^2$ | 0.332 m/s$^2$ |
+| Maximum Fourier amplification over the retained band (original analysis) | 6.16 at 2.7 Hz | 8.54 at 2.9 Hz |
+| Maximum 5%-damped pseudo-acceleration | 1.58 m/s$^2$ at 0.379 s | 1.52 m/s$^2$ at 0.331 s |
+
+The original refinement study found a 2.71% relative surface waveform difference between the two resolutions. Routine validation runs use the 0.5 m mesh and 5 ms time step.
+
+![Recorded and baseline PSD surface acceleration over the full record and during strong shaking](_images/validation/gvda-el-mayor-cucapah.png)
+
+![Recorded and transient PSD surface acceleration over the full record and during strong shaking](_images/validation/gvda-softening-sensitivity.png)
+
+### Garner Valley with P- and S-wave quality-factor damping
+
+This separate parallel test uses the same earthquake and 22 m column as the Rayleigh case. Depth increases along negative $y$, from the free surface at $y=0$ to the prescribed-motion boundary at $y=-22$ m. Each of the three soil layers uses the published $Q_P=15$ and $Q_S=10$, with a 5 Hz Kelvin–Voigt reference frequency. PSD predicts acceleration at the surface and at 6 m and 15 m. The horizontal and vertical records drive separate normally incident S- and P-wave column simulations. [UCSB event data](https://nees.ucsb.edu/curated-datasets/) · [Bonilla et al. (2002), Table 2](https://archuleta.faculty.geol.ucsb.edu/library/pdf/2002-FBetal-BSSA.pdf#page=5)
+
+In the controlled 5 Hz harmonic benchmark on four MPI ranks, the maximum relative acceleration waveform error across the four probes was **1.29% for the S wave** and **0.37% for the P wave** against the analytical column solution with the same Newmark time discretization.
+
+| Surface metric | Horizontal, 40–80 s | Early vertical, 11–18 s |
+| --- | ---: | ---: |
+| Recorded peak acceleration (m/s$^2$) | 0.29447 | 0.001772 |
+| PSD peak acceleration (m/s$^2$) | 0.34925 | 0.001853 |
+| Relative $L_2$ waveform error | 99.17% | 34.15% |
+| Zero-lag normalized correlation | 0.598 | 0.945 |
+
+The original mesh and time refinement study changed the surface waveform by 3.42% over the 40–80 s horizontal simulation and 0.27% over the full 5–22 s vertical simulation. Routine validation runs use the 0.5 m mesh with time steps of 5 ms for horizontal motion and 2 ms for vertical motion. Over the same 40–80 s window, the earlier Rayleigh model had an 80.93% horizontal waveform error. The quality-factor model therefore leaves the horizontal field response unresolved. Doubling $Q_P$ from 15 to 30 changed the predicted early vertical waveform by only 1.86% and reduced its error against the recording from 34.15% to 33.94%. The early vertical comparison has limited ability to constrain $Q_P$ in this shallow column.
+
+![Recorded and PSD horizontal surface acceleration over 40–80 s and during strong shaking](_images/validation/gvda-qpqs-horizontal.png)
+
+![Recorded and PSD vertical surface acceleration over 5–22 s and during the 11–18 s early window](_images/validation/gvda-qpqs-vertical.png)

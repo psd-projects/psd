@@ -162,6 +162,21 @@ $$
 
 and the right-hand side $l(\mathbf{v})$ includes known contributions from $\mathbf{u}^n$, $\dot{\mathbf{u}}^n$, $\ddot{\mathbf{u}}^n$, and any prescribed incident fields.
 
+
+## Damping in soildynamics 
+
+Two models are avaliable
+
+#### Volumetric Rayleigh damping
+
+Use `-withRayleighDamping` with `-problem soildynamics -timediscretization newmark_beta` to generate volume damping for linear soil dynamics. Set the nonnegative `rayleighMass` $\alpha$ and `rayleighStiffness` $\beta$ coefficients in `ControlParameters.edp`. Their units are 1/s and s, respectively. They define $C = \alpha_R M + \beta_R K$ and default to zero. The modal damping ratio at angular frequency $\omega$ is $\zeta(\omega) = (\alpha_R/\omega + \beta_R\omega)/2$. The volume term can be used together with the paraxial boundary term.
+
+#### P- and S-wave quality-factor damping
+
+Use `-withQualityFactorDamping` with `-problem soildynamics -timediscretization newmark_beta` for linear soil dynamics. This option and `-withRayleighDamping` are mutually exclusive. In the generated `ControlParameters.edp`, set `qualityFrequency` in Hz and `qualityP` and `qualityS`. With more than one material, use the `materialQP` and `materialQS` arrays in the order of `materialLabels`.
+
+The Kelvin-Voigt model uses $\eta_S=\mu/(2\pi f_0 Q_S)$ and $\eta_P=\rho c_p^2/(2\pi f_0 Q_P)$. It assembles the damping term with shear viscosity $\eta_S$ and Lamé viscosity $\eta_P-2\eta_S$. PSD requires positive quality factors and reference frequency, and a nonnegative bulk viscosity $\eta_P-4\eta_S/3$. The model matches the P- and S-wave loss factors at $f_0$. Attenuation varies with frequency.
+
 ## Tutorial 1
 ### Soildynamics with Paraxial Loading
 _Elastic Wave Propagation in Soil Medium with Paraxial Boundaries_
@@ -197,7 +212,7 @@ The quantities of interest for this tutorial include the displacement field $\ma
 In the terminal `cd` to the folder `/home/PSD-tutorials/soildynamics` Note that one can perform these simulation in any folder provided that PSD has been properly installed. We use `/home/PSD-tutorials/soildynamics` for simplicity, once the user is proficient a simulation can be launch elsewhere. Launch the preprocessing phase by running the following command in your terminal:
 
 <pre><code class="bash">
-PSD_PreProcess -dimension 2 -problem soildynamics -dirichletconditions 1  \
+PSD_PreProcess -dimension 2 -problem soildynamics \
 -timediscretization newmark_beta -postprocess uav
 </code></pre>
 
@@ -207,7 +222,6 @@ PSD_PreProcess -dimension 2 -problem soildynamics -dirichletconditions 1  \
 | ------------------------------------ | ----------------------------------------------------------------------------- |
 | `-problem soildynamics`            | Enables soildynamics physics                                                |
 | `-dimension 2`                     | Sets the simulation dimension to 2D                                           |
-| `-dirichletconditions 1`           | Applies Dirichlet conditions on one border                                    |
 | `-timediscretization newmark_beta` | Sets time discretization via Newmark-$\beta$                                |
 | `-postprocess uav`                 | Requests ($\mathbf{u}$, $\mathbf{a}$, $\mathbf{v}$) output for ParaView |
 
@@ -427,7 +441,7 @@ PSD_PreProcess -dimension 2 -problem soildynamics  -timediscretization newmark_b
 </code></pre>
 
 > 💡 **Note**:
->Compared to the previous tutorial, we note that `-dirichletconditions 1` are not present, and this is being replaced by a boolean flag `-doublecouple`, which enables double-couple loading. Additionally, `-useGFP`, i.e, use Go Fast Plugin is use, this is optional flag for performance considerations. 
+> `-doublecouple displacement_based` enables double-couple loading. `-useGFP` enables the optional GoFast Plugin for performance.
 
 Upon successful preprocessing, several `.edp` (FreeFEM) script files will be generated in your working directory. You will now have to follow an edit cycle, where you will provide PSD with some other additional information about your simulation that you wish to perform. At this stage the input properties need to be set. All of these are setup in `ControlParameters.edp` file. 
 
@@ -1114,6 +1128,182 @@ visualizations for this example include:
 The expected result is a wave field originating from the four-point source and propagating through both volumes. Changes in density and wave velocity produce partial transmission and reflection at the interface, while the paraxial boundary reduces artificial reflections from the exterior surface.
 
 
+## Tutorial 6
+
+### Rayleigh damping at Garner Valley
+
+Use the 4 April 2010 El Mayor–Cucapah earthquake to model horizontal shaking with Rayleigh damping. The 22 m borehole record drives the base of the parallel, linear soil dynamics model. The recordings at the surface and at 6 m and 15 m give independent comparisons. [UCSB event data](https://nees.ucsb.edu/curated-datasets/) · [Bonilla et al. (2002), Table 2](https://archuleta.faculty.geol.ucsb.edu/library/pdf/2002-FBetal-BSSA.pdf#page=5)
+
+#### Step 1. Set up the mesh and boundary conditions
+
+The Gmsh model is `data/meshes/2D/Geo-Files/Gmsh/gvda-22m.geo`. It defines a 2 m wide strip with three layers, a traction-free surface at $y=0$, and the prescribed-motion boundary at $y=-22$ m. All four probes sit on the centerline at $x=1$ m.
+
+<figure style="text-align: center;">
+  <img src="_images/soildynamics/gvda-column.svg" width="72%" alt="Garner Valley column with three layers, four probes, a free surface, and a prescribed-motion base">
+  <figcaption>Garner Valley column and sensor depths. The width is exaggerated so the boundaries and probes are visible.</figcaption>
+</figure>
+
+| Depth (m) | Mesh region | Density (kg/m³) | $V_P$ (m/s) | $V_S$ (m/s) |
+| --- | ---: | ---: | ---: | ---: |
+| 0–6 | 11 | 2,000 | 1,225 | 175 |
+| 6–15 | 22 | 2,000 | 1,525 | 200 |
+| 15–22 | 33 | 2,200 | 1,600 | 320 |
+
+Constrain vertical displacement on the sides (label 4) and prescribe horizontal displacement at the base (label 5). The prepared base motion was integrated from the borehole accelerogram using the solver's Newmark update.
+
+#### Step 2. Copy the mesh and prepared motion
+
+Start in the PSD repository root after building PSD. The build generates the 0.5 m Garner Valley mesh. The validation directory contains the prepared base displacement and the recorded horizontal surface acceleration for 40–80 s at 5 ms intervals. [Data preparation and validation](../test/validation/soil-dynamics-gvda/README.md#regenerate-the-tutorial-inputs)
+
+```bash
+repo="$PWD"
+work="$repo/gvda-tutorial"
+tools="$repo/test/validation/soil-dynamics-gvda"
+mkdir -p "$work/rayleigh-horizontal"
+cd "$work/rayleigh-horizontal"
+cp "$repo/data/meshes/2D/Geo-Files/Gmsh/gvda-22m.msh" column.msh
+cp "$tools/prepared/horizontal/"{motion.txt,recorded.csv} .
+PSD_PreProcess -problem soildynamics -dimension 2 -lagrange 1 \
+  -multimaterial 3 -timediscretization newmark_beta -pointprobe \
+  -dirichletconditions 2 -withRayleighDamping
+```
+
+Keep the shell variables for postprocessing. Add `-postprocess a` to `PSD_PreProcess` if you want acceleration fields in addition to the probe histories.
+
+#### Step 3. Edit the generated files
+
+##### Mesh, materials, probes, and time stepping
+
+In `ControlParameters.edp`, replace the mesh, material, loading, and probe definitions with the following values. Label 99 is absent from the mesh and disables the default paraxial and traction loads for this prescribed-motion column.
+
+```cpp
+string ThName = "column.msh";
+int[int] materialLabels = [11, 22, 33];
+real[int] materialRho = [2000., 2000., 2200.];
+real[int] materialCp = [1225., 1525., 1600.];
+real[int] materialCs = [175., 200., 320.];
+
+int[int] PAlabels = [99];
+func v1in = 0.;
+int[int] LoadLabels = [99];
+real[int,int] ProbePointCord = [[1.,0.], [1.,-6.], [1.,-15.], [1.,-22.]];
+```
+
+In the same file, replace the generated `tmax`, `t`, and `dt` declaration with the block below. Keep the generated Newmark `gamma` and `beta` settings.
+
+```cpp
+ifstream motion("motion.txt");
+int samples;
+real dt;
+motion >> samples >> dt;
+real[int] imposed(samples);
+for (int i=0; i<samples; ++i) motion >> imposed[i];
+real t = dt, tmax = (samples - 0.5)*dt;
+```
+
+##### Rayleigh coefficients
+
+Replace the generated Rayleigh declaration with these two lines and keep the assertion after them. The coefficients give a 5% damping ratio at 2.5 and 7.5 Hz.
+
+```cpp
+real rayleighMass = 1.178097245096172;
+real rayleighStiffness = 0.001591549430919;
+```
+
+##### Boundary conditions and solver tolerance
+
+In `ControlParameters.edp`, replace the generated `Dbc0` and `Dbc1` macros with the block below. Omitting a component macro leaves that component free. PSD updates `tt` before assembling the right-hand side at each time step. [LinearElasticity examples](linear-elasticity.md)
+
+```cpp
+macro Dbc0On 4 //
+macro Dbc0Uy 0. //
+
+macro Dbc1On 5 //
+macro Dbc1Ux imposed[int(tt/dt+0.5)] //
+```
+
+In `LinearFormBuilderAndSolver.edp`, replace the generated PETSc settings with the tighter convergence tolerances used for the acceleration comparisons.
+
+```cpp
+set(A, sparams="-ksp_type cg -pc_type jacobi -ksp_rtol 1e-12 -ksp_atol 1e-30 -ksp_error_if_not_converged");
+```
+
+#### Step 4. Solve and plot the acceleration
+
+Run the solver in the directory containing the edited files. Combine the stored recording with the horizontal acceleration in the surface probe file. The AWK script checks that the sample times agree before Gnuplot draws the comparison.
+
+```bash
+PSD_Solve -np 4 Main.edp -v 0 -ns -nw > solve.log 2>&1
+awk -v col=6 -f "$tools/tutorial-waveforms.awk" recorded.csv probe_0_rank_*.data > waveforms.csv &&
+gnuplot -c "$tools/response.gnu" . response.png "Rayleigh damping" "Simulated window"
+```
+
+![Rayleigh damping at Garner Valley, recorded and PSD horizontal surface acceleration over 40–80 s and during strong shaking](_images/soildynamics/gvda-rayleigh-horizontal.png)
+
+## Tutorial 7
+
+### P- and S-wave quality-factor damping at Garner Valley
+
+Use the same three-layer Garner Valley column to specify separate damping for P and S waves. The Kelvin–Voigt model matches the chosen $Q_P$ and $Q_S$ loss factors at 5 Hz. Run the horizontal record for the S-wave comparison and the vertical record for the P-wave comparison.
+
+#### Step 1. Copy the inputs and generate the solver
+
+Start in the PSD repository root after building PSD. The horizontal input uses the same mesh and 40–80 s window as Tutorial 6. For the vertical run, set `component=vertical` and repeat the steps below. The vertical input covers 5–22 s at 2 ms intervals.
+
+```bash
+repo="$PWD"
+work="$repo/gvda-tutorial"
+tools="$repo/test/validation/soil-dynamics-gvda"
+component=horizontal
+mkdir -p "$work/quality-factor-$component"
+cd "$work/quality-factor-$component"
+cp "$repo/data/meshes/2D/Geo-Files/Gmsh/gvda-22m.msh" column.msh
+cp "$tools/prepared/$component/"{motion.txt,recorded.csv} .
+PSD_PreProcess -problem soildynamics -dimension 2 -lagrange 1 \
+  -multimaterial 3 -timediscretization newmark_beta -pointprobe \
+  -dirichletconditions 2 -withQualityFactorDamping
+```
+
+#### Step 2. Edit the generated files
+
+Apply the [mesh, material, probe, and time-stepping edits](#mesh-materials-probes-and-time-stepping) to `ControlParameters.edp`. Set the following generated parameters in the order of `materialLabels`. Keep the PSD-generated frequency conversion, checks, and macros.
+
+```cpp
+real qualityFrequency = 5.;
+real[int] materialQP = [15., 15., 15.];
+real[int] materialQS = [10., 10., 10.];
+```
+
+For horizontal shaking, replace the generated `Dbc0` and `Dbc1` macros in `ControlParameters.edp` with the same [boundary conditions as in Tutorial 6](#boundary-conditions-and-solver-tolerance). For vertical shaking, replace them with the block below. It fixes horizontal displacement on the sides and prescribes vertical displacement at the base.
+
+```cpp
+macro Dbc0On 4 //
+macro Dbc0Ux 0. //
+
+macro Dbc1On 5 //
+macro Dbc1Uy imposed[int(tt/dt+0.5)] //
+```
+
+Apply the same [PETSc settings](#boundary-conditions-and-solver-tolerance) in `LinearFormBuilderAndSolver.edp`.
+
+#### Step 3. Solve and plot the acceleration
+
+Run the solver and select the acceleration column for the component being simulated. Gnuplot shows the simulated window and a detail of the recorded shaking.
+
+```bash
+PSD_Solve -np 4 Main.edp -v 0 -ns -nw > solve.log 2>&1
+column=6
+if [ "$component" = vertical ]; then column=7; fi
+awk -v col="$column" -f "$tools/tutorial-waveforms.awk" recorded.csv probe_0_rank_*.data > waveforms.csv &&
+gnuplot -c "$tools/response.gnu" . response.png "$component, Qp/Qs" "Simulated window"
+```
+
+For the vertical figure, append `11 18 "Early vertical arrivals"` to the Gnuplot command.
+
+![Quality-factor damping at Garner Valley, recorded and PSD horizontal surface acceleration over 40–80 s and during strong shaking](_images/validation/gvda-qpqs-horizontal.png)
+
+![Quality-factor damping at Garner Valley, recorded and PSD vertical surface acceleration and early arrivals](_images/validation/gvda-qpqs-vertical.png)
+
 ## 📚 Additional Exercises
 
 These exercises are designed to deepen your understanding of the various features and numerical strategies available in PSD. They allow you to experiment with performance optimization, modeling approaches, and soildynamics enhancements.
@@ -1125,7 +1315,7 @@ Explore the **sequential solver mode** in PSD by using the `-sequential` flag du
 **Example Workflow:**
 
 <pre><code class="bash">
-PSD_PreProcess -dimension 2 -problem soildynamics -dirichletconditions 1 \
+PSD_PreProcess -dimension 2 -problem soildynamics \
 -timediscretization newmark_beta -postprocess uav -sequential
 </code></pre>
 
@@ -1171,7 +1361,7 @@ PSD includes a performance optimization kernel known as **GoFast Plugins (GFP)**
 **Activate GFP in Preprocessing:**
 
 <pre><code class="bash">
-PSD_PreProcess -dimension 2 -problem soildynamics -dirichletconditions 1 \
+PSD_PreProcess -dimension 2 -problem soildynamics \
 -timediscretization newmark_beta -postprocess uav -useGFP
 </code></pre>
 

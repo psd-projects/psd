@@ -145,6 +145,14 @@
    -getenergies       [bool]     Activate routine for extraction of energies in
                                  elastodynamics and soildynamics.
 
+   -withRayleighDamping [bool]   Add volume Rayleigh damping to linear soil
+                                 dynamics with Newmark-beta. Default false.
+
+   -withQualityFactorDamping [bool] Add P- and S-wave Kelvin-Voigt damping to
+                                 linear soil dynamics with Newmark-beta.
+                                 Set Qp, Qs and the reference frequency in
+                                 ControlParameters.edp. Default false.
+
    -constrainHPF      [bool]     Activate constrain condition for damage for
                                  the hybrid phase-field model.
 

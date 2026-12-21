@@ -60,7 +60,7 @@ int main(int argc, char *argv[]){
 
   int dirichletpointconditions = 0;
   int bodyforceconditions      = 0;
-  int dirichletconditions      = 1;
+  int dirichletconditions      = -1;
   int tractionconditions       = 0;
   int adaptmeshiteration       = 5;
   int multimaterial            = 1;
@@ -90,6 +90,8 @@ int main(int argc, char *argv[]){
   bool getenergies  		= false;
   bool reactionforce		= false;
   bool adaptmeshisotropy 	= true;
+  bool withRayleighDamping      = false;
+  bool withQualityFactorDamping = false;
 
   bool   errorArgument         = false  ;
   bool   wrongArgument         = false  ;
@@ -225,6 +227,15 @@ int main(int argc, char *argv[]){
                                                    IsArgumentValueFalse fastmethod   = true;
                                                   }
 
+    if( argvdummy == "-withRayleighDamping"     ) {                     withRayleighDamping = true;
+                                                   IsArgumentValueTrue  withRayleighDamping = true;
+                                                   IsArgumentValueFalse withRayleighDamping = false;
+                                                  }
+
+    if( argvdummy == "-withQualityFactorDamping") {                     withQualityFactorDamping = true;
+                                                   IsArgumentValueTrue  withQualityFactorDamping = true;
+                                                   IsArgumentValueFalse withQualityFactorDamping = false;
+                                                  }
 
     if( argvdummy == "-testflags"               ) testflags  = true;
     if( argvdummy == "-debug"                   ) debug      = true;
@@ -258,6 +269,9 @@ int main(int argc, char *argv[]){
 
  #include "ErrorWrongArgument.hpp"
 
+ if(dirichletconditions == -1)
+   dirichletconditions = Prblm == "soildynamics" ? 0 : 1;
+
  if(wrongArgument)
    cout << wrongArgumentWarning << endl;
 
@@ -267,7 +281,8 @@ int main(int argc, char *argv[]){
   if(Prblm=="damage" && Model=="hybrid_phase_field")labelDirichlet=1;
   if(Prblm=="damage" && Model=="hybrid_phase_field")dirichletbc=true;
   if(Prblm=="damage" && Model=="Mazar")dirichletbc=true;
-  if(Prblm=="soildynamics")dirichletconditions      = 0;
+  if(Prblm=="soildynamics" && (Model=="pseudo_nonlinear" || Model=="Hujeux"))
+    dirichletconditions = 0;
   if(useMfront || (Prblm=="elasto_plastic" &&
       (Model=="von_mises" || Model=="drucker_prager")))
     fastmethod = false;
@@ -357,6 +372,8 @@ if(   PostProcess=="u"   || PostProcess=="v"   || PostProcess=="a"   || PostProc
   cout << " activeplot is ----------------------> " << pipegnu                  << endl;
   cout << " dirichletbc is ---------------------> " << dirichletbc              << endl;
   cout << " getenergies is ---------------------> " << getenergies              << endl;
+  cout << " withRayleighDamping is -------------> " << withRayleighDamping      << endl;
+  cout << " withQualityFactorDamping is --------> " << withQualityFactorDamping << endl;
   cout << " energydecomp is --------------------> " << energydecomp             << endl;
   cout << " constrainedHPF is ------------------> " << constrainHPF             << endl;
   cout << " getreactionforce is ----------------> " << reactionforce            << endl;

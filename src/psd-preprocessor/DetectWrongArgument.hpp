@@ -38,8 +38,8 @@
            argvdummy != "-multimaterial"            &&
            argvdummy != "-dimension"                &&
            argvdummy != "-lagrange"                 &&
-	   argvdummy != "-adaptmesh_type"           &&
-	   argvdummy != "-adaptmesh_parmmg_method"  &&
+           argvdummy != "-adaptmesh_type"           &&
+           argvdummy != "-adaptmesh_parmmg_method"  &&
            argvdummy != "-h"                        &&
            argvdummy != "-useRCM"                   &&
            argvdummy != "-useMfront"                &&
@@ -62,6 +62,8 @@
            argvdummy != "-plotreactionforce"        &&
            argvdummy != "-constrainHPF"             &&
            argvdummy != "-getenergies"              &&
+           argvdummy != "-withRayleighDamping"      &&
+           argvdummy != "-withQualityFactorDamping" &&
            argvdummy != "-adaptmesh_iter"           &&
            argvdummy != "-crackdirichletcondition"  &&
            argvdummy != "-withmaterialtensor"       &&
