@@ -90,6 +90,8 @@ int main(int argc, char *argv[]){
   bool getenergies  		= false;
   bool reactionforce		= false;
   bool adaptmeshisotropy 	= true;
+  bool withRayleighDamping      = false;
+  bool withQualityFactorDamping = false;
 
   bool   errorArgument         = false  ;
   bool   wrongArgument         = false  ;
@@ -225,6 +227,15 @@ int main(int argc, char *argv[]){
                                                    IsArgumentValueFalse fastmethod   = true;
                                                   }
 
+    if( argvdummy == "-withRayleighDamping"     ) {                     withRayleighDamping = true;
+                                                   IsArgumentValueTrue  withRayleighDamping = true;
+                                                   IsArgumentValueFalse withRayleighDamping = false;
+                                                  }
+
+    if( argvdummy == "-withQualityFactorDamping") {                     withQualityFactorDamping = true;
+                                                   IsArgumentValueTrue  withQualityFactorDamping = true;
+                                                   IsArgumentValueFalse withQualityFactorDamping = false;
+                                                  }
 
     if( argvdummy == "-testflags"               ) testflags  = true;
     if( argvdummy == "-debug"                   ) debug      = true;
@@ -357,6 +368,8 @@ if(   PostProcess=="u"   || PostProcess=="v"   || PostProcess=="a"   || PostProc
   cout << " activeplot is ----------------------> " << pipegnu                  << endl;
   cout << " dirichletbc is ---------------------> " << dirichletbc              << endl;
   cout << " getenergies is ---------------------> " << getenergies              << endl;
+  cout << " withRayleighDamping is -------------> " << withRayleighDamping      << endl;
+  cout << " withQualityFactorDamping is --------> " << withQualityFactorDamping << endl;
   cout << " energydecomp is --------------------> " << energydecomp             << endl;
   cout << " constrainedHPF is ------------------> " << constrainHPF             << endl;
   cout << " getreactionforce is ----------------> " << reactionforce            << endl;
