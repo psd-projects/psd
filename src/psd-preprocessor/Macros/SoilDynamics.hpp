@@ -206,6 +206,8 @@ if(spc==2)
  if(dirichletconditions>=1)
  {
  writeIt
+ "  macro Ux du  //                                                              \n"
+ "  macro Uy du1 //                                                              \n"
  "                                                                               \n"
  "//=============================================================================\n"
  "//         ------- Dirichlet boundary condition macros -------                 \n"
@@ -378,6 +380,9 @@ if(!Sequential)
  if(dirichletconditions>=1)
  {
  writeIt
+ "  macro Ux du  //                                                              \n"
+ "  macro Uy du1 //                                                              \n"
+ "  macro Uz du2 //                                                              \n"
  "                                                                               \n"
  "//=============================================================================\n"
  "//         ------- Dirichlet boundary condition macros -------                 \n"

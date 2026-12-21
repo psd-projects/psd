@@ -111,13 +111,13 @@
     if( argvdummy == "-dirichletconditions"     )
     {
       argvalue = argv[i+1];
-      if (argvalue.find(".") != string::npos){
+      if (argvalue.find(".") != string::npos || stoi(argvalue) < 0){
       cout <<
           "===================================================================\n"
           " ** ERROR **\n"
           "===================================================================\n"
           "\n"
-          "The flag \033[1;31m-dirichletconditions\033[0m only accepts \033[1;34mInteger\033[0m values\n"
+          "The flag \033[1;31m-dirichletconditions\033[0m only accepts nonnegative integers \033[1;34m0|1|2|3|4|...\033[0m\n"
           "  \033[1;31m-dirichletconditions "<< argvalue << "\033[0m is not acceptable, please correct \n"
           "\n"
           "===================================================================\n";
@@ -348,19 +348,6 @@
           "\n"
           "The flag \033[1;31m-dirichletpointconditions\033[0m only accepts positive integers \033[1;34m0|1|2|3|4|...\033[0m\n"
           "  \033[1;31m-dirichletpointconditions "<< dirichletpointconditions << "\033[0m is not acceptable, please correct \n"
-          "\n"
-          "===================================================================\n";
-      errorArgument = true;
-     }
-
-  if ( dirichletconditions <= -1){
-      cout <<
-          "===================================================================\n"
-          " ** ERROR **\n"
-          "===================================================================\n"
-          "\n"
-          "The flag \033[1;31m-dirichletconditions\033[0m only accepts positive integers \033[1;34m0|1|2|3|4|...\033[0m\n"
-          "  \033[1;31m-dirichletconditions "<< dirichletconditions << "\033[0m is not acceptable, please correct \n"
           "\n"
           "===================================================================\n";
       errorArgument = true;
