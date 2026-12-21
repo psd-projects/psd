@@ -189,6 +189,14 @@ The `PSD_PreProcess`  is a TUI-based application, hence it heavily relies on com
       <td>Setup a point probe to record variables.</td>
     </tr>
     <tr>
+      <td><code>-withRayleighDamping</code></td>
+      <td>Add volume Rayleigh damping to linear soil dynamics with Newmark-beta. Default <code>false</code>.</td>
+    </tr>
+    <tr>
+      <td><code>-withQualityFactorDamping</code></td>
+      <td>Add separate P- and S-wave Kelvin-Voigt damping to linear soil dynamics with Newmark-beta. Default <code>false</code>.</td>
+    </tr>
+    <tr>
       <td><code>-energydecomp</code></td>
       <td>Hybrid phase-field energy decomposition.</td>
     </tr>
