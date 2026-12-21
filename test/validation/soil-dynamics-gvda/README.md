@@ -16,7 +16,7 @@ The published soil profile is fixed before the comparison. Gmsh builds a 2 m wid
 
 The published shear quality factor is approximated with Rayleigh damping of 5 percent at 2.5 and 7.5 Hz. The damping ratio varies with frequency and the two anchors are modeling choices. The soil parameters and timing were fixed independently of the held-out records.
 
-The workflow removes each channel's first-10-s mean, applies a 2 s cosine taper at both ends, and convolves the record with a symmetric time-domain band-pass kernel. The filter retains the original transition bands at 0.3–0.6 Hz and 12–16 Hz. A final 1 s edge taper gives a zero-start signal. It processes the entire shaking record from 0 to 311.99 s, the last time common to both integration grids. The 22 m acceleration is integrated into the prescribed displacement with the same Newmark update as PSD. Its recovered acceleration is checked against the processed record. All peak and error values refer to the processed records.
+The workflow removes each channel's first-10-s mean, applies a 2 s cosine taper at both ends, and convolves the record with a symmetric time-domain band-pass kernel. The filter retains the original transition bands at 0.3–0.6 Hz and 12–16 Hz. A final 1 s edge taper gives a zero-start signal. It processes the shaking record from 0 to 311.99 s. The 22 m acceleration is integrated into the prescribed displacement with the same Newmark update as PSD. Its recovered acceleration is checked against the processed record. All peak and error values refer to the processed records.
 
 The waveform error is the relative L2 distance over the time record. The 5 percent damped pseudo-acceleration spectra use linear oscillators with substeps of at most 1/40 of the oscillator period.
 
@@ -28,7 +28,7 @@ Install MPI-enabled PSD, Gmsh, Gnuplot with `pngcairo`, a C++17 compiler, and `c
 make -C test/validation/soil-dynamics-gvda run
 ```
 
-This runs the baseline, fixed-softening, and transient-softening cases at both resolutions, checks convergence, and writes an acceleration PNG for each case. With a display, Gnuplot also opens each figure in a persistent window. Use `SHOW_PLOTS=0` for PNGs only. Use `run-baseline`, `run-softened`, or `run-transient` for one case. A plain `make` runs the full set.
+This runs the baseline, fixed-softening, and transient-softening cases on the 0.5 m mesh with a 5 ms time step and writes an acceleration PNG for each case. With a display, Gnuplot also opens each figure in a persistent window. Use `SHOW_PLOTS=0` for PNGs only. Use `run-baseline`, `run-softened`, or `run-transient` for one case. A plain `make` runs the full set.
 
 Make sure `PSD_PreProcess` and `PSD_Solve` are on your `PATH`.
 
@@ -38,7 +38,7 @@ Make sure `PSD_PreProcess` and `PSD_Solve` are on your `PATH`.
 make -C test/validation/soil-dynamics-gvda run ARCHIVE=/path/to/Dataset501m_10082016.tar.xz
 ```
 
-The [Makefile](Makefile) generates the meshes, runs `PSD_PreProcess -withRayleighDamping`, edits the generated controls with `sed`, and runs `PSD_Solve` on four MPI ranks per refinement. The two nominal mesh spacings are 1 and 0.5 m, with steps of 10 and 5 ms, respectively. `make gnuplot` replots all three profiles. `NP`, `START`, `END`, `DAMPING`, and `OUTPUT` can be set on the Make command line.
+The [Makefile](Makefile) generates the mesh, runs `PSD_PreProcess -withRayleighDamping`, edits the generated controls with `sed`, and runs `PSD_Solve` on four MPI ranks. `make gnuplot` replots all three profiles. `NP`, `START`, `END`, `DAMPING`, and `OUTPUT` can be set on the Make command line.
 
 The finest baseline result is under `runs/refinement-2/`. `waveforms.csv` gives all four acceleration pairs. `spectra.csv` and `metrics.csv` give the response spectra and waveform metrics. The acceleration PNG shows the full record and a strong-shaking detail from 48 to 67 s.
 
@@ -62,13 +62,13 @@ make -C test/validation/soil-dynamics-gvda tutorial-data
 
 The second target uses `curl` and `tar -xJOf` to populate the local archive cache, builds `record.cpp` with C++17, and runs its `prepare` command for each row in the table. Set `ARCHIVE=/path/to/Dataset501m_10082016.tar.xz` to reuse an existing download. Set `TUTORIAL_DATA=/path/to/output` to regenerate the inputs in a separate directory.
 
-The tutorials use `tutorial-waveforms.awk` to check the surface probe time grid and combine the measured and predicted samples. `response.gnu` plots the traces, and `compare-damping.gnu` plots the shared horizontal comparison. The [full-record validation workflow](#run) and the [quality-factor validation](../soil-dynamics-gvda-qpqs/README.md) regenerate the records at both solver resolutions and compare all four sensor depths.
+The tutorials use `tutorial-waveforms.awk` to check the surface probe time grid and combine the measured and predicted samples. `response.gnu` plots the traces, and `compare-damping.gnu` plots the shared horizontal comparison. The [full-record validation workflow](#run) and the [quality-factor validation](../soil-dynamics-gvda-qpqs/README.md) prepare the records on the solver time grid and compare all four sensor depths.
 
 ## Results
 
 The full-record values below are from the original validation runs. The current workflow uses a time-domain filter for record preparation.
 
-The two MPI solutions differ by 2.71 percent in surface waveform L2 norm, below the 5 percent refinement check. The relative L2 error in the prescribed 22 m record is 2.75×10⁻⁶ on the fine mesh. The numerical checks passed, while the field comparison shows a substantial mismatch.
+The original refinement study compared the 1 m mesh at 10 ms with the 0.5 m mesh at 5 ms. The two MPI solutions differed by 2.71 percent in surface waveform L2 norm. The relative L2 error in the prescribed 22 m record was 2.75×10⁻⁶ on the fine mesh. The field comparison shows a substantial mismatch.
 
 | Sensor depth | Recorded PGA (m/s²) | PSD PGA (m/s²) | Waveform relative L2 error | Zero-lag normalized correlation |
 | ---: | ---: | ---: | ---: | ---: |

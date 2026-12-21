@@ -241,7 +241,7 @@ PSD simulated the local response to the 4 April 2010 M7.2 earthquake at the Garn
 | Maximum Fourier amplification over the retained band (original analysis) | 6.16 at 2.7 Hz | 8.54 at 2.9 Hz |
 | Maximum 5%-damped pseudo-acceleration | 1.58 m/s$^2$ at 0.379 s | 1.52 m/s$^2$ at 0.331 s |
 
-The surface waveform L2 difference between the two numerical resolutions was 2.71%.
+The original refinement study found a 2.71% relative surface waveform difference between the two resolutions. Routine validation runs use the 0.5 m mesh and 5 ms time step.
 
 ![Recorded and baseline PSD surface acceleration over the full record and during strong shaking](_images/validation/gvda-el-mayor-cucapah.png)
 
@@ -260,7 +260,7 @@ In the controlled 5 Hz harmonic benchmark on four MPI ranks, the maximum relativ
 | Relative $L_2$ waveform error | 99.17% | 34.15% |
 | Zero-lag normalized correlation | 0.598 | 0.945 |
 
-The mesh and time refinement changed the surface waveform by 3.42% over the 40–80 s horizontal simulation and 0.27% over the full 5–22 s vertical simulation. Over the same 40–80 s window, the earlier Rayleigh model had an 80.93% horizontal waveform error. The quality-factor model therefore leaves the horizontal field response unresolved. Doubling $Q_P$ from 15 to 30 changed the predicted early vertical waveform by only 1.86% and reduced its error against the recording from 34.15% to 33.94%. The early vertical comparison has limited ability to constrain $Q_P$ in this shallow column.
+The original mesh and time refinement study changed the surface waveform by 3.42% over the 40–80 s horizontal simulation and 0.27% over the full 5–22 s vertical simulation. Routine validation runs use the 0.5 m mesh with time steps of 5 ms for horizontal motion and 2 ms for vertical motion. Over the same 40–80 s window, the earlier Rayleigh model had an 80.93% horizontal waveform error. The quality-factor model therefore leaves the horizontal field response unresolved. Doubling $Q_P$ from 15 to 30 changed the predicted early vertical waveform by only 1.86% and reduced its error against the recording from 34.15% to 33.94%. The early vertical comparison has limited ability to constrain $Q_P$ in this shallow column.
 
 ![Recorded and PSD horizontal surface acceleration over 40–80 s and during strong shaking](_images/validation/gvda-qpqs-horizontal.png)
 

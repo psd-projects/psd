@@ -16,7 +16,7 @@ Both tests ran on four MPI ranks. The maximum relative L2 error over the four pr
 
 The field tests prescribe the recorded horizontal displacement along $x$ or vertical displacement along $y$ at the base at $y=-22$ m. The horizontal case fixes vertical displacement on the strip sides, and the vertical case fixes horizontal displacement there. Both have a traction-free surface at $y=0$. The surface, 6 m, and 15 m accelerations on the centerline at $x=1$ m are held out for comparison. [UCSB event data](https://nees.ucsb.edu/curated-datasets/)
 
-The horizontal run covers archive time 40–80 s and uses 10 and 5 ms time steps. The vertical run covers 5–22 s and uses 4 and 2 ms time steps. The 11–18 s early vertical window precedes the large later arrivals. Its comparison tests an early vertical response and may include phases besides the direct P arrival.
+The horizontal run covers archive time 40–80 s at 5 ms. The vertical run covers 5–22 s at 2 ms. Both use the 0.5 m mesh. The original refinement study also ran the 1 m mesh at 10 ms for horizontal motion and 4 ms for vertical motion. The 11–18 s early vertical window precedes the large later arrivals. Its comparison tests an early vertical response and may include phases besides the direct P arrival.
 
 | Surface metric | Horizontal, 40–80 s | Early vertical, 11–18 s |
 | --- | ---: | ---: |
@@ -24,7 +24,7 @@ The horizontal run covers archive time 40–80 s and uses 10 and 5 ms time steps
 | PSD PGA (m/s²) | 0.34925 | 0.001853 |
 | Waveform relative L2 error | 99.17% | 34.15% |
 | Zero-lag normalized correlation | 0.598 | 0.945 |
-| Mesh/time refinement difference over the simulated window | 3.42% | 0.27% |
+| Original mesh/time refinement difference over the simulated window | 3.42% | 0.27% |
 
 Over the same 40–80 s window, the Rayleigh case had an 80.93% horizontal waveform error. Doubling $Q_P$ to 30 changed the predicted early vertical waveform by 1.86% and reduced the error against the recording from 34.15% to 33.94%. The early vertical comparison has limited ability to constrain $Q_P$ in this shallow column. The harmonic tests verify the two damping terms in controlled conditions.
 
@@ -38,7 +38,7 @@ Build the updated PSD preprocessor, and use the same tools as the [Rayleigh case
 make -C test/validation/soil-dynamics-gvda-qpqs run
 ```
 
-This solves both recorded components at both resolutions, runs both harmonic checks, and writes two acceleration PNGs with Gnuplot. With a display, Gnuplot also opens both figures in persistent windows. Use `SHOW_PLOTS=0` for PNGs only. A plain `make` runs the same set. Use `run-horizontal` or `run-vertical` for one recorded case, or `verify` for the two harmonic checks.
+This solves both recorded components on the 0.5 m mesh, runs both harmonic checks on the same mesh at 5 ms, and writes two acceleration PNGs with Gnuplot. With a display, Gnuplot also opens both figures in persistent windows. Use `SHOW_PLOTS=0` for PNGs only. A plain `make` runs the same set. Use `run-horizontal` or `run-vertical` for one recorded case, or `verify` for the two harmonic checks.
 
 Make sure `PSD_PreProcess` and `PSD_Solve` are on your `PATH`. Use `make gnuplot` to replot both recorded components.
 
