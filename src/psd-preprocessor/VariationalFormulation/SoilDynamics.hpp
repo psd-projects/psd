@@ -2,6 +2,28 @@
 // ------ Building the VariationalFormulations.edp file ------
 //=================================================================================================
 
+if(withRayleighDamping || withQualityFactorDamping)
+  codeSnippet R""""(
+// Newmark velocity at the new step is r0*(du-uold) + r1*vold + r2*aold.
+real r0 = gamma/(beta*dt), r1 = 1.-gamma/beta, r2 = dt*(1.-gamma/(2.*beta));
+)"""";
+if(withRayleighDamping)
+  codeSnippet R""""(
+macro SoilDamping(u,v)
+  (rayleighMass*rho*(def(u)'*def(v))
+   + rayleighStiffness*(lambda*divergence(u)*divergence(v)
+                       + 2.*mu*(epsilon(u)'*epsilon(v)))) //
+)"""";
+if(withQualityFactorDamping)
+  codeSnippet R""""(
+// The Lamé viscosity equals the P-wave viscosity minus twice the shear viscosity.
+macro SoilShearViscosity 1.*(mu*inverseQS/qualityOmega) //
+macro SoilLameViscosity 1.*(rho*cp^2*inverseQP/qualityOmega - 2.*SoilShearViscosity) //
+macro SoilDamping(u,v)
+  (SoilLameViscosity*divergence(u)*divergence(v)
+   + 2.*SoilShearViscosity*(epsilon(u)'*epsilon(v))) //
+)"""";
+
 writeIt
 "                                                                                                \n"
 "//==============================================================================                \n"
@@ -44,6 +66,12 @@ writeIt
  "    - c8*(  PA0(vold)'*def(v)  )                                                                \n"
  "    - c9*(  PA0(aold)'*def(v)  )                                                                \n"
  "  )                                                                                             \n";
+if(withRayleighDamping || withQualityFactorDamping)
+  codeSnippet R""""(
+    + intN(Th,qforder=3)(r0*SoilDamping(du,v))
+    + intN(Th,qforder=3)(r0*SoilDamping(uold,v) - r1*SoilDamping(vold,v) - r2*SoilDamping(aold,v))
+)"""";
+
 if(doublecouple=="unused"){
  writeIt
  "                                                                                               \n";
