@@ -3,6 +3,8 @@ SOILDYNAMICS_TESTS = \
   test_seq_2d.sh \
   test_seq_3d.sh \
   test_par_2d.sh \
+  test_par_2d_rayleigh_damping.sh \
+  test_par_2d_quality_factor_damping.sh \
   test_par_3d.sh \
   test_par_2d_dc_disp.sh \
   test_par_2d_dc_force.sh \
@@ -80,6 +82,24 @@ test_par_2d.sh:
 	@echo 'find . -name Main.edp -exec sed -i -e "s#../Plugins/DDmacro.edp#./../ff-files/DDmacro.edp#g" {} \;' >> $@
 	@echo 'find . -name ControlParameters.edp -exec sed -i -e "s#../Meshes/2D/#$(MESHDIR2)/#g" {} \;' >> $@
 	@echo './PSD_Solve -n $(NP) Main.edp -v 1 -ns -nw > PSD_Solve-2D_soildynamics_Parallel.log' >> $@
+	@chmod +x $@
+
+test_par_2d_rayleigh_damping.sh: damping_flag = -withRayleighDamping
+test_par_2d_quality_factor_damping.sh: damping_flag = -withQualityFactorDamping
+
+test_par_2d_rayleigh_damping.sh test_par_2d_quality_factor_damping.sh:
+	@echo '#!/bin/bash' > $@
+	@echo 'set -e' >> $@
+	@echo 'test_dir=$$PWD' >> $@
+	@echo 'work_dir=$$(mktemp -d)' >> $@
+	@echo "trap 'rm -rf -- \"\$$work_dir\"' EXIT" >> $@
+	@echo 'cd "$$work_dir"' >> $@
+	@echo '"$$test_dir/PSD_PreProcess" -dimension 2 -problem soildynamics -timediscretization newmark_beta -dirichletconditions 1 $(damping_flag) -testflags > "$$test_dir/PSD_PreProcess-$(@:.sh=).log"' >> $@
+	@echo 'sed -i -e "s#../Plugins/gofastplugins#$(abspath ../plugins/go-fast-plugins/cpp/gofastplugins)#g" -e "s#../Plugins/DDmacro.edp#$(abspath ../ff-files/DDmacro.edp)#g" Main.edp' >> $@
+	@echo 'sed -i -e "s#../Meshes/2D/#$(abspath $(MESHDIR2))/#g" -e "s/tmax = 4.0/tmax = 0.035/" -e "s/rayleighMass = 0., rayleighStiffness = 0./rayleighMass = 0.5, rayleighStiffness = 0.001/" ControlParameters.edp' >> $@
+	@echo 'grep -Fq "r0*SoilDamping" VariationalFormulations.edp' >> $@
+	@echo '"$$test_dir/PSD_Solve" -n $(NP) Main.edp -v 1 -ns -nw > "$$test_dir/PSD_Solve-$(@:.sh=).log" 2>&1' >> $@
+	@echo 'test "$$(grep -c "Time iteration at t :" "$$test_dir/PSD_Solve-$(@:.sh=).log")" -eq 3' >> $@
 	@chmod +x $@
 
 test_par_3d.sh:
